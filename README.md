@@ -92,7 +92,7 @@ supabase/
 └── schema.sql                  テーブル・RLS・インデックス・Realtime 設定
 public/
 ├── manifest.json               PWA マニフェスト
-├── sw.js                       Service Worker
+├── sw.js                       Service Worker（ネットワーク優先・オフライン時のみキャッシュ）
 └── icons/                      PWA アイコン各種
 ```
 
@@ -152,7 +152,7 @@ npm run dev
 
 1. Vercel ダッシュボード → **Add New Project** → GitHub リポジトリをインポート
 2. **Environment Variables** に `.env.local` の全変数を登録
-3. **Node.js Version** を `20.x` に設定（Settings → General）
+3. **Node.js Version** は `package.json` の `engines`（`22.x`）で固定済みのため設定不要（`20.x` は Vercel で廃止済み）
 4. デプロイ実行
 
 > 環境変数を設定した後は必ず **Redeploy** が必要です。
@@ -180,7 +180,7 @@ npm run dev
 ### 管理者側
 
 ```
-/user/home のヘッダー「管理者」ボタン または /admin に直接アクセス
+トップの「管理者の方はこちら」 または /user/home のヘッダー「管理者」ボタン → /admin
   ↓ 担当ポイントのパスコード入力
   ↓ API Route で検証 → JWT httpOnly Cookie を発行
 /admin/[n]（スキャン画面）
@@ -209,8 +209,7 @@ npm run dev
 
 ### キャッシュクリア（ユーザー切替）
 
-`/dev/clear` にアクセスすると localStorage の `profile_id` と `nickname` を確認・削除できます。
-`/user/home` 最下部の `dev: cache` リンクからもアクセス可能です。
+開発者ログイン（`/admin` 下部の「開発者の方はこちら →」 → `/dev`）後に `/dev/clear` へアクセスすると、localStorage の `profile_id` と `nickname` を確認・削除できます。
 
 ### OTP の定期削除
 
