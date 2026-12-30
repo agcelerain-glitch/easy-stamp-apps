@@ -1,4 +1,4 @@
-const CACHE_NAME = "stamp-rally-v1";
+const CACHE_NAME = "stamp-rally-v2";
 const SHELL_URLS = ["/", "/user", "/user/stamps", "/admin", "/manifest.json"];
 
 self.addEventListener("install", (event) => {
@@ -21,10 +21,12 @@ self.addEventListener("fetch", (event) => {
   // API リクエストはキャッシュしない
   if (event.request.url.includes("/api/")) return;
 
+  // ネットワーク優先。キャッシュ優先にするとデプロイ後も古い画面が出続けるため、
+  // キャッシュはオフライン時のフォールバックとしてのみ使う。
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request).catch(() => caches.match("/"));
+    fetch(event.request).catch(async () => {
+      const cached = await caches.match(event.request);
+      return cached ?? caches.match("/");
     })
   );
 });
